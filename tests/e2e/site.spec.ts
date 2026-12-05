@@ -1,25 +1,42 @@
 import {test,expect} from '@playwright/test';
-test('endpoints recusam webhook não autenticado, origem externa e acesso a cron',async({request})=>{
- const hook=await request.post('/api/webhooks/abacatepay',{data:{event:'transparent.completed'}});expect(hook.status()).toBe(401);
- const external=await request.post('/api/contributions',{headers:{Origin:'https://externo.invalid'},data:{amount:2990}});expect(external.status()).toBe(403);
- const cron=await request.get('/api/jobs/maintenance');expect(cron.status()).toBe(401);
-});
-test('guia gratuito, seleção, valor personalizado, falha segura e layout',async({page,request},info)=>{
+
+test('três ofertas, mensal pendente pré-selecionado e transparência sem números inventados',async({page})=>{
  await page.goto('/');await page.getByRole('button',{name:'Recusar opcionais'}).click();
- await expect(page.getByRole('heading',{name:'Projeto Patas na Rua',exact:true})).toBeAttached();
- const pdf=await request.get('/api/downloads/patas-na-rua');expect(pdf.status()).toBe(200);expect(pdf.headers()['content-type']).toBe('application/pdf');expect((await pdf.body()).subarray(0,5).toString()).toBe('%PDF-');
- await page.getByText('R$ 9,90',{exact:true}).click();await expect(page.locator('.total strong')).toContainText('9,90');
- await page.getByRole('button',{name:'Quero contribuir com outro valor'}).click();await page.getByLabel('Valor em reais').fill('0,50');await expect(page.getByRole('button',{name:'Contribuir com Pix',exact:true})).toBeDisabled();await page.getByLabel('Valor em reais').fill('15,00');await expect(page.locator('.total strong')).toContainText('15,00');
- await page.getByRole('button',{name:'Contribuir com Pix',exact:true}).click();await expect(page.getByRole('dialog').getByRole('alert')).toContainText('temporariamente indisponíveis');await expect(page.locator('.qr')).toHaveCount(0);await page.getByRole('button',{name:'Fechar pagamento'}).click();
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`tests/e2e/screenshots/${info.project.name}.png`,fullPage:true});
-});
-test('Pix apresenta QR e copia e cola; sucesso somente após consulta confirmada (contrato simulado)',async({page})=>{
- const pix={id:'c343e709-5327-4c33-b6cb-ea0f86b71711',amount:2990,status:'PENDING',brCode:'000201-CODIGO-EXCLUSIVO-DO-TESTE',qrCode:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aWQAAAABJRU5ErkJggg==',expiresAt:new Date(Date.now()+900000).toISOString(),devMode:true,eventId:'purchase-test'};let paid=false;
- await page.route('**/api/contributions',route=>route.fulfill({json:pix}));await page.route('**/api/contributions/*/status',route=>route.fulfill({json:{...pix,status:paid?'PAID':'PENDING'}}));
- await page.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async(text:string)=>{(window as any).__copied=text;}}});});
- await page.goto('/');await page.getByRole('button',{name:'Recusar opcionais'}).click();await page.getByRole('button',{name:'Contribuir com Pix',exact:true}).click();await expect(page.locator('.qr')).toBeVisible();await expect(page.getByText('Contribuição recebida com sucesso!')).toHaveCount(0);await page.getByRole('button',{name:'Copiar código Pix'}).click();await expect(page.getByRole('button',{name:'Código copiado!'})).toBeVisible();expect(await page.evaluate(()=>(window as any).__copied)).toBe(pix.brCode);paid=true;await expect(page.getByRole('heading',{name:'Contribuição recebida com sucesso!'})).toBeVisible({timeout:10000});
-});
-test('cobrança expirada não exibe QR e administrador sem sessão é recusado',async({page,request})=>{
- await page.route('**/api/contributions',route=>route.fulfill({json:{id:'test',amount:2990,status:'EXPIRED',brCode:'expired',qrCode:null,expiresAt:'2020-01-01T00:00:00Z',devMode:true,eventId:'test'}}));await page.goto('/');await page.getByRole('button',{name:'Recusar opcionais'}).click();await page.getByRole('button',{name:'Contribuir com Pix',exact:true}).click();await expect(page.getByRole('heading',{name:'Cobrança expirada'})).toBeVisible();await expect(page.locator('.qr')).toHaveCount(0);const admin=await request.get('/api/admin/projects');expect([401,503]).toContain(admin.status());await page.goto('/admin');await expect(page.getByLabel('Senha',{exact:true})).toBeVisible();
+ const offers=page.locator('.support-option');await expect(offers).toHaveCount(3);await expect(offers.nth(1).getByRole('radio')).toBeChecked();await expect(page.getByRole('button',{name:'Apoio mensal em preparação'})).toBeDisabled();
+ await expect(offers.nth(0)).toContainText('19,90');await expect(offers.nth(1)).toContainText('29,90/mês');await expect(offers.nth(2)).toContainText('49,90');await expect(offers.nth(2)).toContainText('único');
+ await expect(page.locator('#contribuir')).not.toContainText('69,90');await expect(page.locator('#contribuir')).not.toContainText('99,90');await expect(page.locator('#destinacao')).toContainText('intenção de destinação futura');
+ await page.getByRole('link',{name:'Ver prestação de contas mensal'}).click();await expect(page.getByRole('heading',{name:'Transparência',exact:true})).toBeVisible();await expect(page.getByText('Nenhum demonstrativo mensal publicado.',{exact:false})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
+test('download sem cadastro continua gratuito e obrigado não confirma pagamento',async({page,request})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Recusar opcionais'}).click();await page.getByRole('button',{name:'Baixar e-book',exact:true}).click();
+ const dialog=page.getByRole('dialog');await expect(dialog.getByRole('checkbox').nth(0)).not.toBeChecked();
+ const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Baixar sem cadastro'}).click();await expect(page).toHaveURL(/\/obrigado/);await download;
+ await expect(page.getByText('Esta página não confirma pagamento nem inicia uma assinatura.',{exact:false})).toBeVisible();
+ const pdf=await request.get('/api/downloads/patas-na-rua');expect(pdf.status()).toBe(200);expect((await pdf.body()).subarray(0,5).toString()).toBe('%PDF-');
+});
+
+test('contato só é enviado com consentimento explícito e novidades são opcionais',async({page})=>{
+ let lead:any;await page.route('**/api/support/leads',async route=>{lead=route.request().postDataJSON();await route.fulfill({json:{ok:true}});});
+ await page.goto('/');await page.getByRole('button',{name:'Recusar opcionais'}).click();await page.getByRole('button',{name:'Baixar e-book',exact:true}).click();const dialog=page.getByRole('dialog');
+ await dialog.getByLabel('Nome',{exact:true}).fill('Pessoa de teste');await dialog.getByLabel('E-mail',{exact:true}).fill('pessoa@example.org');
+ await expect(dialog.getByRole('checkbox').nth(0)).not.toBeChecked();await expect(dialog.getByRole('checkbox').nth(1)).not.toBeChecked();
+ await dialog.getByRole('button',{name:'Receber o PDF'}).click();expect(lead).toBeUndefined();await dialog.getByRole('checkbox').nth(0).check();await dialog.getByRole('button',{name:'Receber o PDF'}).click();await expect(page).toHaveURL(/\/obrigado/);expect(lead.consent).toBe(true);expect(lead.updatesConsent).toBe(false);expect(lead.contact).toBe('pessoa@example.org');expect(page.url()).not.toContain('example');
+});
+
+test('Pixel só carrega após consentimento; PageView compartilha event_id com o servidor',async({page})=>{
+ let scripts=0;const serverEvents:any[]=[];await page.route('**/connect.facebook.net/**',async route=>{scripts++;await route.fulfill({contentType:'application/javascript',body:'window.__pixelCalls=window.fbq.queue.slice();window.fbq.callMethod=function(){window.__pixelCalls.push(Array.from(arguments))};'});});
+ await page.route('**/api/support/consent',r=>r.fulfill({json:{ok:true}}));await page.route('**/api/support/events',r=>{serverEvents.push(r.request().postDataJSON());return r.fulfill({json:{recorded:true}});});
+ await page.goto('/');await expect(page.getByRole('button',{name:'Aceitar publicidade'})).toBeVisible();expect(scripts).toBe(0);expect(serverEvents).toHaveLength(0);await page.getByRole('button',{name:'Aceitar publicidade'}).click();
+ await expect.poll(()=>scripts).toBe(1);await expect.poll(()=>serverEvents.length).toBe(1);await expect.poll(()=>page.evaluate(()=>((window as any).__pixelCalls||[]).some((c:any[])=>c[1]==='PageView'))).toBe(true);
+ const calls=await page.evaluate(()=>(window as any).__pixelCalls);expect(calls.find((c:any[])=>c[1]==='PageView')[3].eventID).toBe(serverEvents[0].eventId);
+ await page.getByRole('button',{name:'Preferências de privacidade',exact:true}).click();await page.getByRole('button',{name:'Recusar opcionais'}).click();expect(await page.evaluate(()=>localStorage.getItem('patas-marketing-choice'))).toBe('no');
+});
+
+test('endpoints recusam confirmação forjada, origem externa e admin anônimo',async({request})=>{
+ const webhook=await request.post('/api/webhooks/perfectpay',{data:{token:'public',sale_status_enum:2}});expect(webhook.status()).toBe(503);
+ const spoof=await request.post('/api/support/events',{headers:{Origin:'http://127.0.0.1:3000'},data:{event:'Purchase'}});expect(spoof.status()).toBe(400);
+ const external=await request.post('/api/support/leads',{headers:{Origin:'https://externo.invalid'},data:{}});expect(external.status()).toBe(403);
+ const admin=await request.post('/api/admin/support/receipts',{headers:{Origin:'http://127.0.0.1:3000'},data:{}});expect([401,503]).toContain(admin.status());
+});

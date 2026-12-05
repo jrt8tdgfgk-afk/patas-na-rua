@@ -25,3 +25,11 @@ Bloqueios para receber e anunciar:
 
 Padrão atual: PERFECTPAY_CHECKOUT_ENABLED ausente/false; botão de contribuição desativado,
 com aviso de preparação. Download gratuito continua acessível.
+
+ATUALIZAÇÃO DE CÓDIGO — 05/12/2026
+As mudanças de oferta, transparência, download e consentimento estão no repositório.
+Somente duas ofertas únicas existentes são usadas; 29,90/mês fica indisponível sem plano oficial mensal.
+Confirmação manual autenticada implementada; webhook automático continua pendente de contrato/segredo de assinatura.
+Aplicar migração 003_support.sql e seguir OPERACAO_APOIO.md antes de publicar esta versão.
+A divisão 70%/30% é intenção declarada. Custos reais continuam sem comprovação fornecida.
+Nenhum acesso ou alteração no painel da Perfect Pay nesta entrega.

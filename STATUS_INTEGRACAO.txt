@@ -64,3 +64,14 @@ Publicacao Vercel — 29/11/2026
 - Chaves de pagamento ficam locais nesta etapa. Deploy ainda nao executado.
 
 04/12/2026: Vercel publicada anteriormente e verificada HTTP 200. Produto Perfect Pay PPPBFR59 e seis planos criados, logo e PDF adicionados. Status ainda em configuração; checkout público indisponível. Nova interface hospedada preparada com botão desativado até aprovação. Consulte PERFECTPAY_PENDENCIAS.txt para estado atual.
+05/12/2026 — Entrega no repositório
+- Interface com três apoios: 19,90 único; 29,90/mês pendente e pré-selecionado; 49,90 único.
+- Divisão 70%/30% apresentada como intenção futura, sem inventar custos reais.
+- /transparencia e gestão mensal de demonstrativos/comprovantes.
+- Cadastro opcional do guia com consentimento; novidades separadas; /obrigado; download sem cadastro preservado.
+- Pixel/CAPI condicionados a consentimento, IDs compartilhados e Purchase exclusivamente após conciliação manual autenticada.
+- Webhook Perfect Pay não autenticado por public token; endpoint desativado até contrato de assinatura disponível.
+- Pix direto retirado conforme instrução final do responsável.
+- 34 testes unitários/integração e 10 testes desktop/celular passaram. Typecheck e build passaram.
+- Migração 003_support.sql testada em PGlite; NÃO aplicada à produção nesta entrega.
+- Não houve alteração no painel Perfect Pay nem deploy desta nova versão. Consulte OPERACAO_APOIO.md.

@@ -1,28 +1,13 @@
 'use client';
-
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { LockKeyhole } from 'lucide-react';
 import { money, type Project } from '@/lib/domain';
-import { perfectPayLink, perfectPayPlans } from '@/lib/perfectpay-plans';
-
-export function Checkout({ project, max, enabled }: { project: Project; max: number; enabled: boolean }) {
-  const plans = perfectPayPlans.filter(plan => plan.amount <= max);
-  const [selected, setSelected] = useState<number>(plans.find(plan => plan.amount === 2990)?.amount ?? plans[0]?.amount ?? 0);
-  const link = plans.some(plan => plan.amount === selected) ? perfectPayLink(selected, enabled) : null;
-  return <div className="checkout card">
-    <div className="checkout-label"><LockKeyhole size={18}/><span>Contribuição voluntária via Pix</span></div>
-    <h3>Escolha como apoiar</h3>
-    <fieldset className="amounts">
-      <legend className="sr-only">Valor da contribuição</legend>
-      {plans.map(plan => <label className={selected === plan.amount ? 'chosen' : ''} key={plan.amount}>
-        <input type="radio" name="amount" checked={selected === plan.amount} onChange={() => setSelected(plan.amount)}/>{money(plan.amount)}
-      </label>)}
-    </fieldset>
-    <div className="total"><span>Sua contribuição</span><strong>{selected ? money(selected) : '—'}</strong></div>
-    {link ? <a className="button wide" href={link} rel="noreferrer">Continuar para o Pix</a>
-      : <button className="button wide" disabled>Contribuições em breve</button>}
-    <p className="fineprint">{enabled ? 'Você será encaminhado à Perfect Pay para gerar o Pix e acompanhar o pagamento. Confira o valor antes de confirmar.' : 'Estamos finalizando a liberação dos pagamentos. O e-book já pode ser baixado abaixo.'}</p>
-    <a id="baixar-ebook" className="button download-button wide" href={'/api/downloads/' + project.slug}>Baixar e-book</a>
-    <p className="fineprint">O guia é gratuito. A contribuição é opcional e não é necessária para baixar o PDF.</p>
-  </div>;
+import type { SupportOffer, OfferId } from '@/lib/support-offers';
+import { GuideDownload } from './guide-download';
+import { marketingIdentity, pixelEvent, randomToken, supportRequest } from './marketing-consent';
+export function Checkout({project,offers}:{project:Project;offers:SupportOffer[]}){
+ const [selected,setSelected]=useState<OfferId>('monthly-2990'),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const attempt=useRef<{id:string;token:string;offerId:OfferId;eventId:string}|null>(null),offer=offers.find(o=>o.id===selected);
+ async function start(){if(!offer?.available||busy)return;setBusy(true);setError('');try{if(attempt.current?.offerId!==selected)attempt.current={id:crypto.randomUUID(),token:randomToken(),offerId:selected,eventId:crypto.randomUUID()};const a=attempt.current!;const r=await supportRequest('support/checkout',{...a,projectId:project.id,visitor:marketingIdentity()});sessionStorage.setItem('patas-support-session',JSON.stringify({id:a.id,token:a.token}));if(r.marketing)pixelEvent('InitiateCheckout',a.eventId,r.amount);window.location.assign(r.url);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ return <div className="checkout card"><div className="checkout-label"><LockKeyhole size={18}/><span>Apoio voluntário</span></div><h3>Escolha como apoiar</h3><fieldset className="support-options"><legend className="sr-only">Opções de apoio</legend>{offers.map(o=><label key={o.id} className={'support-option '+(selected===o.id?'chosen ':'')+(o.featured?'featured':'')}><input type="radio" name="support-offer" checked={selected===o.id} onChange={()=>{setSelected(o.id);setError('');}}/><span>{o.featured&&<span className="offer-badge">Apoio mensal</span>}<strong>{money(o.amount)}{o.billing==='monthly'?'/mês':' · único'}</strong><span className="offer-impact">{o.impact}</span>{!o.available&&<small>{o.billing==='monthly'?'Assinatura pendente de configuração':'Aguardando liberação'}</small>}</span></label>)}</fieldset><p className="fineprint">Não prometemos uma quantidade de ração, consultas ou castrações sem custos comprovados.</p>{error&&<p className="error" role="alert">{error}</p>}<button className="button wide" disabled={!offer?.available||busy} onClick={start}>{busy?'Abrindo checkout…':!offer?.available?(offer?.billing==='monthly'?'Apoio mensal em preparação':'Apoio em preparação'):'Continuar na Perfect Pay'}</button><p className="fineprint">{offer?.billing==='monthly'?'A assinatura só será habilitada com um plano mensal oficial. Nenhum pagamento único será usado como assinatura.':'Pagamento único no checkout oficial da Perfect Pay. A confirmação depende da conferência do recebimento.'}</p><GuideDownload projectId={project.id} slug={project.slug}/><p className="fineprint">O guia é gratuito, com ou sem cadastro. O apoio não é necessário para baixar.</p></div>;
 }

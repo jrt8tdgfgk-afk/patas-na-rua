@@ -1,3 +1,19 @@
+# Projeto Patas na Rua
+
+## Fluxo atual de apoio
+
+Três opções na página: R$ 19,90 único, R$ 29,90/mês pendente e R$ 49,90 único. Checkout oficial Perfect Pay, conciliação manual autenticada, formulário opcional para o guia, consentimento publicitário separado e prestação de contas em `/transparencia`. Sem Pix direto.
+
+A divisão 70%/30% é intenção futura declarada, não gasto comprovado. Não existem preços de ração/cuidados validados para prometer impacto por valor. Não usar planos únicos como assinatura.
+
+**Antes de ativar esta versão:** aplicar a migração aditiva `003_support.sql` e seguir [OPERAÇÃO_APOIO](./OPERACAO_APOIO.md). Nenhuma aprovação de produto ou configuração no painel Perfect Pay é feita por este código.
+
+Testes: `pnpm typecheck`, `pnpm test`, `pnpm build`; navegador: `pnpm test:e2e`. Variáveis reais ficam fora do Git.
+
+## Histórico técnico do checkout anterior
+
+Os detalhes abaixo documentam a integração AbacatePay anterior, preservada para compatibilidade. Eles não habilitam o novo checkout Perfect Pay.
+
 # Projeto Patas na Rua — plataforma de testes
 
 Aplicação Next.js App Router + TypeScript + Tailwind, Supabase e AbacatePay **v2**, exclusivamente Pix. Reutiliza o PDF e a identidade visual já produzidos. Não foi publicada nem foram habilitados recebimentos reais.

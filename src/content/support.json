@@ -1,0 +1,9 @@
+{
+  "costsVerified": false,
+  "costEvidence": "",
+  "impacts": {"single-1990": "", "monthly-2990": "", "support-4990": ""},
+  "thirdOfferBilling": "single",
+  "allocationVerified": true,
+  "allocationEvidence": "Intenção declarada pelo responsável em 05/12/2026; não representa custos comprovados ou gastos realizados.",
+  "allocation": [{"label":"Ração e cuidados com cães de rua", "percent":70},{"label":"Custos do projeto e trabalho do responsável", "percent":30}]
+}

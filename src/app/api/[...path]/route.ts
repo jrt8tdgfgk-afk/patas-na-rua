@@ -1,3 +1,5 @@
+import { supportApi } from '@/lib/support-api';
+import { dispatchSupportMeta } from '@/lib/support-meta';
 import { after } from 'next/server';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -33,6 +35,7 @@ function period(url:URL){
 async function handle(req:Request){
  try{
  const url=new URL(req.url),p=url.pathname.slice(5).split('/'),method=req.method;
+ if(p[0]==='support'||(p[0]==='admin'&&p[1]==='support')||p.join('/')==='webhooks/perfectpay')return supportApi(req,p);
  if(p[0]==='downloads'&&method==='GET'){
   const project=await projectBySlug(p[1]);if(!project)throw new AppError(404,'PROJECT','Projeto indisponível.');
   let bytes:Uint8Array;
@@ -51,7 +54,7 @@ async function handle(req:Request){
  }
  if(p.join('/')==='jobs/maintenance'&&method==='GET'){
   const secret=process.env.CRON_SECRET;if(!secret||secret.length<32||!same(req.headers.get('authorization')||'','Bearer '+secret))throw new AppError(401,'AUTH','Acesso inválido.');
-  checked(await db().rpc('maintenance'));return reply(await dispatchMeta());
+  checked(await db().rpc('maintenance'));checked(await db().rpc('cleanup_support_data'));return reply({legacy:await dispatchMeta(),support:await dispatchSupportMeta()});
  }
  if(method!=='GET')sameOrigin(req);
  if(p[0]==='contributions'&&p.length===1&&method==='POST'){
