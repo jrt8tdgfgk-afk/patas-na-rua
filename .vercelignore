@@ -1,0 +1,9 @@
+.env*
+work/
+test-results/
+playwright-report/
+coverage/
+.git/
+*.tsbuildinfo
+STATUS_INTEGRACAO.txt
+PERFECTPAY_PENDENCIAS.txt

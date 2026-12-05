@@ -1,0 +1,66 @@
+VERIFICACAO DA INTEGRACAO — 24/11/2026
+Ambiente: TESTE. Pagamentos reais continuam desativados.
+
+CONFIRMADO COM SERVICOS REAIS
+- Supabase configurado, migracoes aplicadas e projeto cadastrado.
+- Administrador criado e autorizado; login no backend retornou HTTP 200.
+- AbacatePay gerou Pix de teste de R$ 29,90 com QR Code (HTTP 200, devMode=true).
+- Cobranca persistida no Supabase: db22d5f3-fe39-4110-9f90-10f66d2e93bb.
+- Repetir a mesma tentativa retornou a mesma contribuicao, sem duplicidade.
+- Consulta autenticada do status retornou HTTP 200 / PENDING.
+- Download gratuito retornou HTTP 200 e PDF valido de 1.757.318 bytes.
+
+PENDENTE
+- Recebimento de webhook real e confirmacao PAID de ponta a ponta.
+- CLI oficial instalada em work/abacate-cli. Login por chave funcionou para API, mas o websocket recusou essa sessao (bad handshake).
+- Login oficial pelo navegador iniciado para obter sessao da CLI. A sessao web expirou e exige que o titular entre novamente.
+- Nao foi simulada nem forcada confirmacao no banco.
+- Publicacao e pagamentos reais nao foram realizados.
+
+ACESSO ADMINISTRATIVO
+http://127.0.0.1:3001/admin
+Credenciais em work/acesso-administrador.txt, excluidas do Git e do ZIP.
+
+ATUALIZACAO 24/11/2026 — APOS LOGIN
+- Sessao oficial da CLI autorizada pelo navegador; WebSocket conectado.
+- Nova contribuicao sandbox e4812b51-3698-4f75-b051-e5e7bdd809da criada.
+- API oficial de simulacao retornou HTTP 200 / PAID.
+- Nenhum evento chegou pela CLI; banco e consulta do site permanecem PENDING.
+- CLI payments simulate nao localiza a mesma cobranca que a chave de teste consulta. Divergencia da sessao/ambiente ainda sem causa confirmada.
+- API webhooks/list retornou HTTP 200 e nenhum cadastro.
+- Alternativa preparada: Cloudflare Tunnel oficial para relay restrito ao POST /api/webhooks/abacatepay, secret obrigatorio e limite 64 KiB. A aplicacao continua validando assinatura HMAC.
+- Testes locais do relay: /admin retorna 404; webhook sem secret retorna 401.
+- Nenhum tunel foi aberto: revisao automatica rejeitou a exposicao inicial sem autenticacao propria/autorizacao explicita. A versao autenticada aguarda autorizacao do usuario.
+- Relays locais de preparacao encerrados. Pagamentos reais continuam bloqueados.
+
+ENCERRAMENTO DA TENTATIVA — 25/11/2026
+O usuario autorizou finalizar o teste pelo tunel HTTPS temporario.
+Cloudflare Tunnel tentou conexao HTTP/2, mas a rede bloqueou a porta de saida 7844. O diagnostico falhou tanto em TCP quanto UDP. A permissao de rede da sessao foi concedida e a nova tentativa apresentou o mesmo bloqueio.
+O endereco externo retornou HTTP 530, por isso nenhum webhook foi cadastrado apontando para ele e nenhuma nova cobranca foi criada nesta tentativa.
+Relay e tunel foram encerrados. Servidor local reiniciado em http://127.0.0.1:3001.
+Resultado: geracao de Pix sandbox, persistencia, idempotencia, login e PDF validados; webhook real e confirmacao automatica no site NAO validados. Integracao NAO liberada para producao.
+Proximo passo necessario: executar a recepcao do webhook em ambiente HTTPS acessivel (homologacao) ou rede que permita o tunel, e repetir criacao/simulacao/confirmacao. Nao alterar manualmente PENDING para PAID.
+
+CORRECAO DE TENTATIVA INCONCLUSIVA — 25/11/2026
+Checkout ganhou botao Tentar novamente. Apos 60 segundos, tentativas sem resposta sao consultadas por externalId na API oficial. QR existente e recuperado sem recriar; ausencia confirmada libera nova tentativa; falha de consulta preserva a tentativa para evitar duplicidade.
+Tentativa antiga de R$ 1,00 consultada: nenhuma cobranca encontrada. Novo teste sandbox de R$ 1,00 retornou HTTP 200 com QR e copia e cola.
+20 testes unitarios/integracao local aprovados; TypeScript aprovado. Webhook real continua pendente conforme registro anterior.
+
+Perfect Pay — 29/11/2026
+- PERFECTPAY_API_KEY configurada exclusivamente em .env.local.
+- Autenticacao validada: GET /api/v1/products retornou HTTP 200.
+- Catalogo da conta consultado: zero produtos. Ainda nao ha plano/link de checkout para conectar ao site.
+- Token de webhook salvo localmente; endpoint e entrega de eventos Perfect Pay ainda nao validados.
+- A chave configurada nao ativa recebimentos: site permanece com o fluxo anterior em testes.
+- Antes de cadastrar a oferta, confirmar que a Perfect Pay aceita contribuicoes voluntarias para este projeto. O ebook permanece gratuito.
+
+Publicacao Vercel — 29/11/2026
+- Projeto criado: patas-na-rua, conta yuri-45d8.
+- Vinculo local salvo em .vercel/project.json.
+- Build de producao concluido com sucesso; 20 testes passaram.
+- .vercelignore exclui .env*, work/ e arquivos privados do upload.
+- Envio do conjunto de credenciais bloqueado pela revisao automatica; nenhuma variavel enviada nessa tentativa.
+- Solicitada autorizacao especifica para Supabase, APP_TOKEN_SECRET e CRON_SECRET.
+- Chaves de pagamento ficam locais nesta etapa. Deploy ainda nao executado.
+
+04/12/2026: Vercel publicada anteriormente e verificada HTTP 200. Produto Perfect Pay PPPBFR59 e seis planos criados, logo e PDF adicionados. Status ainda em configuração; checkout público indisponível. Nova interface hospedada preparada com botão desativado até aprovação. Consulte PERFECTPAY_PENDENCIAS.txt para estado atual.

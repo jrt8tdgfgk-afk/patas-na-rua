@@ -1,0 +1,27 @@
+PERFECT PAY — ESTADO EM 04/12/2026
+
+Concluído:
+- Site publicado: https://patas-na-rua-vert.vercel.app
+- Supabase e segredos de aplicação configurados na Vercel com autorização.
+- Chave AbacatePay removida da configuração local; chaves de pagamento não enviadas à Vercel.
+- Produto criado em configuração: PPPBFR59, apoio voluntário, descrição explicita que o PDF é gratuito.
+- Seis planos únicos: 9,90; 19,90; 29,90; 49,90; 69,90; 99,90.
+- Checkout PPCC8TTTA configurado para Pix, sem cartão, boleto ou PicPay.
+- Logo enviada; PDF PPFBBN2P enviado e vinculado aos seis planos.
+- Interface preparada para links oficiais dos planos; removido fluxo de geração Pix AbacatePay da página.
+- Campo de valor livre retirado: os valores correspondem a planos fixos oficiais.
+- Meta Pixel desativado na nova interface; política ajustada ao fluxo atual.
+- 22 testes passaram; TypeScript passou antes da edição de textos legais.
+
+Bloqueios para receber e anunciar:
+- Produto permanece status 6 (configuração). API não conclui cadastro nem envia para análise.
+- Link do plano de 29,90 foi consultado: Perfect Pay apresenta oferta indisponível.
+- Responsável precisa concluir cadastro/envio pelo painel, com a descrição real de apoio voluntário.
+- Após aprovação, verificar checkout real e então ativar PERFECTPAY_CHECKOUT_ENABLED=true na Vercel e republicar.
+- Não usar retorno do checkout como prova de pagamento. Confirmações ficam na Perfect Pay.
+- Webhook Perfect Pay ainda NÃO implementado; dashboard local não mostra essas contribuições.
+- Identificação do responsável e endereço de contato continuam pendentes nas páginas legais.
+- Nenhum Pix real foi gerado ou pago neste trabalho.
+
+Padrão atual: PERFECTPAY_CHECKOUT_ENABLED ausente/false; botão de contribuição desativado,
+com aviso de preparação. Download gratuito continua acessível.

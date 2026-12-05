@@ -1,0 +1,7 @@
+Arquivo: public/assets/pessoa-ajudando-cachorro.webp
+Gerada com a ferramenta integrada image_gen, em 21/11/2026.
+Cena ilustrativa; não documenta atividade realizada pelo projeto.
+Otimizada para WebP de 1000 pixels de largura para uso no site.
+
+Prompt final utilizado:
+Use case: photorealistic-natural. Create a realistic editorial photograph for the Brazilian educational website Projeto Patas na Rua. Landscape 16:9. One adult woman wearing a simple dark green cotton shirt and jeans crouches beside a calm caramel mixed-breed dog on a shaded Brazilian residential sidewalk. She is placing a clean stainless steel bowl of fresh water on the ground for the dog, with respectful distance, a natural caring expression. Both person and dog are clearly visible, natural anatomically correct hands, realistic fur and skin, soft morning daylight, some softly blurred foliage and cream-colored wall in background. Candid, warm, dignified scene of everyday help, no rescue claims, no injuries, no uniforms, no logos, no text, no watermark. Keep person, dog and bowl centered and comfortably within the frame so the photo works as a small horizontal image alongside a paragraph.

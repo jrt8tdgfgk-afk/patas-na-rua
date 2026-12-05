@@ -1,0 +1,1 @@
+export default function NotFound(){return <main id="conteudo" className="wrap legal"><h1>Página indisponível</h1><p>O endereço pode ter mudado ou o projeto está inativo.</p><a className="button" href="/">Voltar ao início</a></main>;}

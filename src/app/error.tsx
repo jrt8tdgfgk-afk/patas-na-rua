@@ -1,0 +1,2 @@
+'use client';
+export default function ErrorPage({reset}:{reset:()=>void}){return <main id="conteudo" className="wrap legal"><h1>Vamos tentar novamente?</h1><p>Não foi possível carregar esta página agora. Nenhuma confirmação de pagamento pode ser inferida desta mensagem.</p><button className="button" onClick={reset}>Tentar novamente</button><p><a href="/contato">Falar com o projeto</a></p></main>;}
