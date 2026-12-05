@@ -7,3 +7,4 @@ coverage/
 *.tsbuildinfo
 STATUS_INTEGRACAO.txt
 PERFECTPAY_PENDENCIAS.txt
+supabase/.temp/

@@ -5,7 +5,7 @@ export const offerIds = ['single-1990', 'monthly-2990', 'support-4990'] as const
 export type OfferId = typeof offerIds[number];
 export type SupportOffer = {id: OfferId; amount: number; billing: 'single'|'monthly'; impact: string; available: boolean; featured: boolean};
 export const supportContent = z.object({
-  costsVerified: z.boolean(), costEvidence: z.string(), impacts: z.record(z.string(), z.string()),
+  costsVerified: z.boolean(), costEvidence: z.string(), appeals: z.record(z.string(), z.string()), impacts: z.record(z.string(), z.string()),
   thirdOfferBilling: z.enum(['single','monthly']), allocationVerified: z.boolean(), allocationEvidence: z.string(),
   allocation: z.array(z.object({label: z.string().min(1), percent: z.number().positive().max(100)})),
 }).parse(content);
@@ -31,7 +31,7 @@ export function checkoutFor(id: OfferId, env: Record<string,string|undefined> = 
 export function supportOffers(): SupportOffer[] {
   return offerIds.map((id, i) => ({id, amount: [1990,2990,4990][i], billing: i === 0 ? 'single' : i === 1 ? 'monthly' : supportContent.thirdOfferBilling,
     featured: i === 1, available: !!checkoutFor(id), impact: supportContent.costsVerified && supportContent.costEvidence.trim() && supportContent.impacts[id]?.trim()
-      ? supportContent.impacts[id] : 'O impacto deste valor será informado após a validação dos custos reais.'}));
+      ? supportContent.impacts[id] : supportContent.appeals[id]?.trim() || 'O impacto deste valor será informado após a validação dos custos reais.'}));
 }
 export function declaredAllocation() {
   const c = supportContent;

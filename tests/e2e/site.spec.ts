@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 
 test('três ofertas, mensal pendente pré-selecionado e transparência sem números inventados',async({page})=>{
  await page.goto('/');await page.getByRole('button',{name:'Recusar opcionais'}).click();
- const offers=page.locator('.support-option');await expect(offers).toHaveCount(3);await expect(offers.nth(1).getByRole('radio')).toBeChecked();await expect(page.getByRole('button',{name:'Apoio mensal em preparação'})).toBeDisabled();
+ const offers=page.locator('.support-option');await expect(offers).toHaveCount(3);await expect(offers.nth(1).getByRole('radio')).toBeChecked();await expect(page.getByRole('button',{name:'Apoiar com outro valor'})).toBeDisabled();
  await expect(offers.nth(0)).toContainText('19,90');await expect(offers.nth(1)).toContainText('29,90/mês');await expect(offers.nth(2)).toContainText('49,90');await expect(offers.nth(2)).toContainText('único');
  await expect(page.locator('#contribuir')).not.toContainText('69,90');await expect(page.locator('#contribuir')).not.toContainText('99,90');await expect(page.locator('#destinacao')).toContainText('intenção de destinação futura');
  await page.getByRole('link',{name:'Ver prestação de contas mensal'}).click();await expect(page.getByRole('heading',{name:'Transparência',exact:true})).toBeVisible();await expect(page.getByText('Nenhum demonstrativo mensal publicado.',{exact:false})).toBeVisible();

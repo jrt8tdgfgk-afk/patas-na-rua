@@ -1,9 +1,27 @@
 {
   "costsVerified": false,
   "costEvidence": "",
-  "impacts": {"single-1990": "", "monthly-2990": "", "support-4990": ""},
+  "impacts": {
+    "single-1990": "",
+    "monthly-2990": "",
+    "support-4990": ""
+  },
   "thirdOfferBilling": "single",
   "allocationVerified": true,
   "allocationEvidence": "Intenção declarada pelo responsável em 05/12/2026; não representa custos comprovados ou gastos realizados.",
-  "allocation": [{"label":"Ração e cuidados com cães de rua", "percent":70},{"label":"Custos do projeto e trabalho do responsável", "percent":30}]
+  "allocation": [
+    {
+      "label": "Ração e cuidados com cães de rua",
+      "percent": 70
+    },
+    {
+      "label": "Custos do projeto e trabalho do responsável",
+      "percent": 30
+    }
+  ],
+  "appeals": {
+    "single-1990": "Ajuda a manter um cão de rua alimentado e cuidado",
+    "monthly-2990": "Alimente um cão de rua todo mês",
+    "support-4990": "Um apoio maior para ração, água e cuidados"
+  }
 }
